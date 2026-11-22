@@ -219,7 +219,7 @@
         "nytimes.com"
       ],
       "ai": "unknown",
-      "evidence": "약관 미확인",
+      "evidence": "유료 구독 매체. 2026-11-22 수집 중지(무료 매체로 교체). AI 이용 약관 미확인",
       "checked": "2026-11-16"
     },
     "Al Jazeera": {
@@ -627,6 +627,30 @@
       "ai": "deny",
       "evidence": "한겨레신문사 발행. 한겨레 RSS 의 'AI 학습 및 활용 금지' 문구를 준용(별도 확인 필요)",
       "checked": "2026-11-16"
+    },
+    "France 24": {
+      "aliases": [
+        "FRANCE 24",
+        "France24"
+      ],
+      "domains": [
+        "france24.com"
+      ],
+      "ai": "unknown",
+      "evidence": "무료 공개 기사. AI 이용 약관 미확인",
+      "checked": "2026-11-22"
+    },
+    "CBC": {
+      "aliases": [
+        "CBC News",
+        "Canadian Broadcasting Corporation"
+      ],
+      "domains": [
+        "cbc.ca"
+      ],
+      "ai": "unknown",
+      "evidence": "무료 공개 기사. AI 이용 약관 미확인",
+      "checked": "2026-11-22"
     }
   },
   "via": {

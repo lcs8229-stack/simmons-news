@@ -947,7 +947,9 @@
     "Ethereum Foundation": "INT",
     "Vitalik Buterin": "INT",
     "Al Jazeera": "QA",
-    "DW": "DE"
+    "DW": "DE",
+    "France 24": "FR",
+    "CBC": "CA"
   },
   "default_country": {
     "kr": "KR",

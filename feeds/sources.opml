@@ -62,8 +62,14 @@
       <outline text="Guardian World" outlet="The Guardian" region="intl" section="news" category="world" xmlUrl="https://www.theguardian.com/world/rss"/>
       <outline text="Guardian Business" outlet="The Guardian" region="intl" section="news" category="economy" xmlUrl="https://www.theguardian.com/business/rss"/>
       <outline text="Guardian Culture" cadence="daily" outlet="The Guardian" region="intl" section="news" category="culture" xmlUrl="https://www.theguardian.com/culture/rss"/>
-      <outline text="NYT World" outlet="New York Times" region="intl" section="news" category="world" xmlUrl="https://rss.nytimes.com/services/xml/rss/nyt/World.xml"/>
-      <outline text="NYT Business" outlet="New York Times" region="intl" section="news" category="economy" xmlUrl="https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"/>
+      <outline text="NYT World" enabled="false" disabled_reason="유료 구독(페이월) 기사로 연결됨. 2026-11-22 무료 매체(France 24, CBC)로 교체" outlet="New York Times" region="intl" section="news" category="world" xmlUrl="https://rss.nytimes.com/services/xml/rss/nyt/World.xml"/>
+      <outline text="NYT Business" enabled="false" disabled_reason="유료 구독(페이월) 기사로 연결됨. 2026-11-22 무료 매체(France 24, CBC)로 교체" outlet="New York Times" region="intl" section="news" category="economy" xmlUrl="https://rss.nytimes.com/services/xml/rss/nyt/Business.xml"/>
+      <!-- 무료로 읽을 수 있는 공영 국제·공영 방송 (2026-11-22 접속 확인, NYT 대체) -->
+      <outline text="France 24 World" outlet="France 24" region="intl" section="news" category="world" xmlUrl="https://www.france24.com/en/rss"/>
+      <outline text="France 24 Business" outlet="France 24" region="intl" section="news" category="economy" xmlUrl="https://www.france24.com/en/business-tech/rss"/>
+      <!-- PBS NewsHour 는 자동 수집 요청에 빈 202 응답(봇 차단)을 돌려줘 제외. 우회하지 않음 -->
+      <outline text="CBC World" outlet="CBC" region="intl" section="news" category="world" xmlUrl="https://www.cbc.ca/webfeed/rss/rss-world"/>
+      <outline text="CBC Business" outlet="CBC" region="intl" section="news" category="economy" xmlUrl="https://www.cbc.ca/webfeed/rss/rss-business"/>
       <outline text="Al Jazeera" outlet="Al Jazeera" region="intl" section="news" category="world" xmlUrl="https://www.aljazeera.com/xml/rss/all.xml"/>
       <outline text="DW" outlet="DW" region="intl" section="news" category="world" xmlUrl="https://rss.dw.com/rdf/rss-en-all"/>
       <outline text="AP (Google 뉴스)" outlet="AP" region="intl" section="news" category="general" gnews="1" xmlUrl="https://news.google.com/rss/search?q=site:apnews.com+when:1d&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>

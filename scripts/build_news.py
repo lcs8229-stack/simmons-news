@@ -1632,6 +1632,11 @@ def main() -> int:
         restored_from = "cache" if cache_restored else "none"
     started_at = archive_started_at(archive_path) if cache_restored else None
     archive = load_archive(archive_path, table)
+    # 수집을 끈 피드(예: 유료 구독 매체)의 기사는 보관 기록에서도 빼서 화면에 남지 않게 한다
+    disabled_feeds = {s["name"] for s in all_sources if not s["enabled"]}
+    dropped_disabled = [k for k, r in archive.items() if r.get("feed") in disabled_feeds]
+    for k in dropped_disabled:
+        del archive[k]
     if not started_at:
         # 이전 형식이거나 캐시 유실: 남아 있는 기록 중 가장 이른 수집 시각, 없으면 지금부터
         started_at = min((r.get("first_seen_at") for r in archive.values() if r.get("first_seen_at")), default=now_iso)
