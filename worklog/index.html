@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>작업일보</title>
-<meta name="claude:search" content="작업일보를 빠르게 쓰는 앱입니다. 날짜, 날씨, 금일 작업과 명일 계획, 투입 인원, 장비, 자재, 안전 점검, 특이사항을 칸에 채우면 카톡에 붙일 글과 엑셀 파일로 바로 바뀝니다. 저장한 일보는 기록에서 다시 열거나 기간별로 묶어 엑셀로 받을 수 있습니다. 공사 일보, 현장 일지, 업무 일지 양식과 비슷합니다.">
+<title>전기·소방 작업일보</title>
+<meta name="claude:search" content="전기공사와 소방전기 공사용 작업일보를 빠르게 쓰는 앱입니다. 날짜, 날씨, 공종별 금일 작업과 명일 계획, 절연저항·도통시험 같은 시험·검사, 투입 인원, 장비, 자재, 안전 점검, 특이사항을 칸에 채우면 카톡에 붙일 글과 엑셀 파일로 바로 바뀝니다. 저장한 일보는 기록에서 다시 열거나 기간별로 묶어 엑셀로 받을 수 있습니다. 공사 일보, 현장 일지, 업무 일지 양식과 비슷합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .hd .sp{flex:1}
 label.f{display:block;font-size:13px;color:var(--sub);font-weight:500}
 .basics{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:12px}
-input,textarea,select{width:100%;font-size:16px;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:9px 10px;min-height:44px}
+input,textarea,select{width:100%;appearance:auto;font-size:16px;border:1px solid var(--line);background:var(--field);border-radius:8px;padding:9px 10px;min-height:44px}
 textarea{min-height:76px;resize:vertical;line-height:1.5}
 input:focus,textarea:focus,button:focus-visible{outline:2px solid #2f6fed;outline-offset:1px;border-color:transparent}
 .wday{font-weight:800}
@@ -111,7 +111,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #2f6fed;outlin
 </head>
 <body>
 <header class="top">
-  <h1>작업일보</h1>
+  <h1>전기·소방 작업일보</h1>
   <div class="tabs" role="tablist">
     <button role="tab" id="tabWrite" aria-selected="true">작성</button>
     <button role="tab" id="tabHist" aria-selected="false">기록 <span id="histN"></span></button>
@@ -129,7 +129,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #2f6fed;outlin
           <button class="add" id="btnNew">새 일보</button></div>
         <div class="basics">
           <div><label class="f" for="fDate">날짜 <span class="wday" id="wday"></span></label><input type="date" id="fDate" data-f="date"></div>
-          <div><label class="f" for="fSite">현장·부서</label><input id="fSite" data-f="site" list="dlSite" placeholder="예: 한빛 물류센터 신축공사"></div>
+          <div><label class="f" for="fSite">현장·부서</label><input id="fSite" data-f="site" list="dlSite" placeholder="예: 한빛 물류센터 전기·소방공사"></div>
           <div><label class="f" for="fAuthor">작성자</label><input id="fAuthor" data-f="author" placeholder="이름·직책"></div>
           <div><label class="f" for="fHours">작업시간</label><input id="fHours" data-f="hours" placeholder="08:00~17:00"></div>
           <div><label class="f" for="fTemp">기온 (°C)</label><input id="fTemp" data-f="temp" inputmode="decimal" placeholder="예: -2~6"></div>
@@ -142,7 +142,7 @@ input:focus,textarea:focus,button:focus-visible{outline:2px solid #2f6fed;outlin
         <div class="hd"><h2>안전 점검</h2></div>
         <div class="seg" id="checks"></div>
         <label class="f" for="fSafety" style="margin-top:10px">안전 조치·지적 사항</label>
-        <textarea id="fSafety" data-f="safety" placeholder="예: 3층 개구부 안전난간 보강"></textarea>
+        <textarea id="fSafety" data-f="safety" placeholder="예: 전기실 차단기 OFF 후 잠금장치·표지 부착 확인"></textarea>
       </section>
       <section class="card">
         <div class="hd"><h2>특이사항·요청</h2></div>
@@ -209,40 +209,47 @@ const nid=()=>'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const hhmm=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
 
 const WEATHER=['맑음','구름 조금','흐림','비','눈','강풍'];
-const CHECKS=['TBM 실시','신규자 교육','보호구 착용','작업 전 점검','위험성평가','장비 점검','정리정돈'];
+const CHECKS=['TBM 실시','정전 확인·검전','잠금·표지(LOTO)','절연 보호구 착용','접지 확인','고소작업 안전대','사다리·말비계 점검','분전반 충전부 방호'];
+const CATS=['전기','소방전기'];
+const SO=s=>s.startsWith('소방')||/감지기|발신기|수신기|유도등|비상방송|비상조명|내화|FR-8|중계기|시각경보/.test(s)?'소방전기':'전기';
 const SECS=[
- {k:'work',t:'금일 작업',add:'작업 추가',cols:[{f:'area',p:'공종·위치',d:'9em'},{f:'desc',p:'작업 내용',d:'minmax(0,1fr)',w:1},{f:'pct',p:'진행',d:'5.5em',u:'%'}]},
- {k:'plan',t:'명일 계획',add:'계획 추가',cols:[{f:'area',p:'공종·위치',d:'9em'},{f:'desc',p:'계획 내용',d:'minmax(0,1fr)',w:1}]},
- {k:'crew',t:'투입 인원',add:'인원 추가',u:'명',cols:[{f:'role',p:'직종·소속',d:'minmax(0,1fr)'},{f:'n',p:'',d:'5.5em',u:'명'},{f:'note',p:'비고 (업체 등)',d:'minmax(0,1fr)',w:1}],pre:['보통인부','형틀목공','철근공','콘크리트공','전기','설비','용접공','신호수']},
- {k:'equip',t:'장비',add:'장비 추가',u:'대',cols:[{f:'name',p:'장비명·규격',d:'minmax(0,1fr)'},{f:'n',p:'',d:'5.5em',u:'대'},{f:'note',p:'작업 내용·비고',d:'minmax(0,1fr)',w:1}],pre:['굴삭기 06W','지게차','타워크레인','카고크레인 25t','덤프트럭 15t','펌프카','고소작업대']},
- {k:'mat',t:'자재 반입',add:'자재 추가',cols:[{f:'name',p:'자재명·규격',d:'minmax(0,1fr)'},{f:'qty',p:'수량',d:'5.5em'},{f:'unit',p:'단위',d:'4.5em'}],pre:['레미콘 25-24-150','철근 HD13','합판 12T','각재','시멘트']}
+ {k:'work',t:'금일 작업',add:'작업 추가',cf:'desc',cols:[{f:'cat',sel:CATS,d:'7.5em'},{f:'area',p:'위치 (동·층·구역)',d:'10em',g:1},{f:'desc',p:'작업 내용',d:'minmax(0,1fr)',w:1},{f:'pct',p:'진행',d:'5.5em',u:'%'}],
+  pre:['전선관 배관','입선','결선','케이블 포설','케이블트레이 설치','분전반 설치','조명기구 설치','콘센트·스위치 설치','접지 공사','감지기 설치','발신기·수신기 설치','유도등 설치','비상방송 스피커 설치','소방 배관·입선','중계기 설치']},
+ {k:'plan',t:'명일 계획',add:'계획 추가',cf:'desc',cols:[{f:'cat',sel:CATS,d:'7.5em'},{f:'area',p:'위치 (동·층·구역)',d:'10em',g:1},{f:'desc',p:'계획 내용',d:'minmax(0,1fr)',w:1}]},
+ {k:'test',t:'시험·검사',add:'시험 추가',cf:'item',cols:[{f:'cat',sel:CATS,d:'7.5em'},{f:'item',p:'시험 항목',d:'minmax(0,1fr)',g:1},{f:'res',p:'결과 (값·적합)',d:'9em'},{f:'loc',p:'위치·회로',d:'minmax(0,1fr)',w:1}],
+  pre:['절연저항 측정','접지저항 측정','도통시험','전압·상순 확인','감지기 작동시험','수신기 동작시험','유도등 점등 확인','비상방송 출력시험']},
+ {k:'crew',t:'투입 인원',add:'인원 추가',u:'명',cols:[{f:'role',p:'직종·소속',d:'minmax(0,1fr)',g:1},{f:'n',p:'',d:'5.5em',u:'명'},{f:'note',p:'비고 (업체 등)',d:'minmax(0,1fr)',w:1}],pre:['내선전공','저압케이블전공','고압케이블전공','배전전공','통신내선공','소방 내선전공','계장공','보통인부']},
+ {k:'equip',t:'장비',add:'장비 추가',u:'대',cols:[{f:'name',p:'장비명·규격',d:'minmax(0,1fr)',g:1},{f:'n',p:'',d:'5.5em',u:'대'},{f:'note',p:'작업 내용·비고',d:'minmax(0,1fr)',w:1}],pre:['고소작업대(시저)','고소작업대(붐)','지게차','카고크레인','케이블 포설기','이동식 발전기','말비계']},
+ {k:'mat',t:'자재 반입',add:'자재 추가',cols:[{f:'name',p:'자재명·규격',d:'minmax(0,1fr)',g:1},{f:'qty',p:'수량',d:'5.5em'},{f:'unit',p:'단위',d:'4.5em'}],pre:['HFIX 2.5sq','HFIX 4sq','F-CV 케이블','CD관 16C','후렉시블 전선관','케이블트레이','분전반','FR-8 내화케이블','HFIX 1.5sq(소방)','감지기(차동식)','발신기 세트','유도등']}
 ];
 const SEC=Object.fromEntries(SECS.map(s=>[s.k,s]));
-const er=k=>Object.fromEntries(SEC[k].cols.map(c=>[c.f,'']));
-const filled=x=>Object.values(x).some(v=>String(v??'').trim());
+const er=k=>Object.fromEntries(SEC[k].cols.map(c=>[c.f,c.sel?c.sel[0]:'']));
+const filledRow=x=>Object.entries(x).some(([f,v])=>f!=='cat'&&String(v??'').trim());
+const filled=filledRow;
 const rowsOf=(r,k)=>(r[k]||[]).filter(filled);
 const total=(r,k)=>rowsOf(r,k).reduce((a,x)=>a+num(x.n),0);
-const blank=b=>({id:nid(),date:today(),site:b?.site||'',author:b?.author||'',hours:b?.hours||'08:00~17:00',temp:'',weather:'맑음',work:[er('work')],plan:[er('plan')],crew:[er('crew')],equip:[er('equip')],mat:[er('mat')],checks:[],safety:'',notes:'',updatedAt:0});
+const blank=b=>({id:nid(),date:today(),site:b?.site||'',author:b?.author||'',hours:b?.hours||'08:00~17:00',temp:'',weather:'맑음',work:[er('work')],plan:[er('plan')],test:[er('test')],crew:[er('crew')],equip:[er('equip')],mat:[er('mat')],checks:[],safety:'',notes:'',updatedAt:0});
 
 function samples(){
- const t=today(),site='한빛 물류센터 신축공사',author='김현수 공무';
+ const t=today(),site='한빛 물류센터 전기·소방공사',author='김현수 전기 공무';
  const mk=(o,d)=>Object.assign(blank({site,author}),{sample:true,date:addDays(t,d),updatedAt:Date.now()+d*864e5},o);
- const cur=mk({weather:'맑음',temp:'-2~6',checks:['TBM 실시','보호구 착용','장비 점검'],
-  work:[{area:'골조 / 3층',desc:'슬래브 거푸집 설치',pct:'70'},{area:'골조 / 3층',desc:'기둥 철근 배근',pct:'40'},{area:'토목 / 외부',desc:'우수관 매설 B구간',pct:'100'},{area:'설비 / 1층',desc:'소화배관 슬리브 설치',pct:''}],
-  plan:[{area:'골조 / 3층',desc:'슬래브 철근 배근 시작'},{area:'토목 / 외부',desc:'C구간 터파기'}],
-  crew:[{role:'형틀목공',n:'8',note:'대성건설'},{role:'철근공',n:'6',note:'우진철근'},{role:'보통인부',n:'5',note:''},{role:'신호수',n:'2',note:''},{role:'설비',n:'3',note:'한결설비'}],
-  equip:[{name:'타워크레인',n:'1',note:'자재 양중'},{name:'굴삭기 06W',n:'1',note:'우수관 매설'},{name:'카고크레인 25t',n:'1',note:'철근 하차'}],
-  mat:[{name:'철근 HD13',qty:'12',unit:'톤'},{name:'합판 12T',qty:'150',unit:'매'}],
-  safety:'3층 슬래브 단부 안전난간 보강 완료. 개구부 덮개 2개소 고정 상태 확인.',notes:'오후 2시 감리단 3층 배근 검측 예정. 레미콘 타설 일정 금요일로 확정 필요.'},0);
+ const cur=mk({weather:'맑음',temp:'-2~6',checks:['TBM 실시','정전 확인·검전','잠금·표지(LOTO)','고소작업 안전대'],
+  work:[{cat:'전기',area:'A동 3층',desc:'천장 전선관 배관 (CD관 16C)',pct:'70'},{cat:'전기',area:'A동 2층',desc:'전등·전열 회로 입선',pct:'40'},{cat:'전기',area:'A동 1층 전기실',desc:'분전반 L-1A 설치·결선',pct:'100'},{cat:'소방전기',area:'A동 2층',desc:'차동식 감지기 설치',pct:'60'},{cat:'소방전기',area:'A동 1층',desc:'발신기 세트·유도등 설치',pct:''}],
+  plan:[{cat:'전기',area:'A동 3층',desc:'전선관 배관 마무리, 박스 정리'},{cat:'소방전기',area:'A동 3층',desc:'감지기 회로 배관·입선'}],
+  test:[{cat:'전기',item:'절연저항 측정',res:'100MΩ 이상 적합',loc:'L-1A 분기회로 12개'},{cat:'소방전기',item:'도통시험',res:'적합',loc:'2층 감지기 회로 1~4'}],
+  crew:[{role:'내선전공',n:'6',note:'대성전기'},{role:'저압케이블전공',n:'2',note:'대성전기'},{role:'소방 내선전공',n:'4',note:'한결소방'},{role:'보통인부',n:'3',note:''}],
+  equip:[{name:'고소작업대(시저)',n:'2',note:'3층 천장 배관'},{name:'지게차',n:'1',note:'자재 하차'}],
+  mat:[{name:'CD관 16C',qty:'40',unit:'롤'},{name:'HFIX 2.5sq',qty:'20',unit:'롤'},{name:'감지기(차동식)',qty:'60',unit:'개'}],
+  safety:'전기실 분전반 작업 전 차단기 OFF·잠금장치 및 표지 부착 확인. 시저 리프트 작업 시 안전대 체결 확인.',notes:'오후 2시 감리단 2층 배관 검측 예정. 소방 수신기 납품 일정 확인 필요(다음 주 화요일 예정).'},0);
  cur.updatedAt=0;
- const h1=mk({weather:'흐림',temp:'0~5',checks:['TBM 실시','신규자 교육'],
-  work:[{area:'골조 / 3층',desc:'슬래브 거푸집 설치',pct:'45'},{area:'토목 / 외부',desc:'우수관 매설 B구간',pct:'60'}],
-  plan:[{area:'골조 / 3층',desc:'거푸집 설치 계속, 기둥 배근'},{area:'토목 / 외부',desc:'B구간 매설 완료'}],
-  crew:[{role:'형틀목공',n:'8',note:'대성건설'},{role:'철근공',n:'4',note:'우진철근'},{role:'보통인부',n:'6',note:''},{role:'신호수',n:'2',note:''}],
-  equip:[{name:'타워크레인',n:'1',note:''},{name:'굴삭기 06W',n:'1',note:''}],mat:[{name:'각재',qty:'80',unit:'본'}],
-  notes:'신규 투입자 3명 안전교육 실시.'},-1);
- const h2=mk({weather:'비',temp:'2~7',checks:['TBM 실시'],work:[{area:'골조 / 2층',desc:'우천으로 외부 작업 중지, 내부 정리',pct:''}],
-  plan:[{area:'골조 / 3층',desc:'슬래브 거푸집 설치'}],crew:[{role:'형틀목공',n:'6',note:'대성건설'},{role:'보통인부',n:'4',note:''}],equip:[],mat:[],safety:'우천 시 전기 분전함 방수 덮개 점검.'},-2);
+ const h1=mk({weather:'흐림',temp:'0~5',checks:['TBM 실시','절연 보호구 착용'],
+  work:[{cat:'전기',area:'A동 3층',desc:'천장 전선관 배관',pct:'45'},{cat:'전기',area:'A동 1층 전기실',desc:'분전반 L-1A 설치',pct:'60'},{cat:'소방전기',area:'A동 2층',desc:'감지기 회로 입선',pct:'80'}],
+  plan:[{cat:'전기',area:'A동 1층 전기실',desc:'분전반 결선, 절연저항 측정'},{cat:'소방전기',area:'A동 2층',desc:'감지기 설치'}],
+  crew:[{role:'내선전공',n:'6',note:'대성전기'},{role:'소방 내선전공',n:'3',note:'한결소방'},{role:'보통인부',n:'2',note:''}],
+  equip:[{name:'고소작업대(시저)',n:'2',note:''}],mat:[{name:'FR-8 내화케이블',qty:'3',unit:'드럼'}],
+  notes:'신규 투입자 2명 전기 안전교육 실시.'},-1);
+ const h2=mk({weather:'비',temp:'2~7',checks:['TBM 실시','분전반 충전부 방호'],work:[{cat:'전기',area:'A동 2층',desc:'실내 박스 취부·배관 정리',pct:''}],
+  plan:[{cat:'전기',area:'A동 3층',desc:'천장 전선관 배관'}],crew:[{role:'내선전공',n:'5',note:'대성전기'},{role:'보통인부',n:'2',note:''}],equip:[],mat:[],safety:'우천으로 외부 인입 작업 중지, 가설 분전함 방수 덮개 점검.'},-2);
  return{cur,list:[h1,h2]};
 }
 
@@ -251,7 +258,8 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 function normalize(r){const b=blank();r=Object.assign(b,r);for(const s of SECS){if(!Array.isArray(r[s.k]))r[s.k]=[];r[s.k]=r[s.k].map(x=>Object.assign(er(s.k),x))}if(!Array.isArray(r.checks))r.checks=[];return r}
 function start(hot){
  const d=hot?.cur?hot:{cur:LS.get('wl.draft'),list:LS.get('wl.list')};
- if(!d.cur&&!d.list){const s=samples();S.cur=s.cur;S.list=s.list}
+ const onlyOldSamples=d.cur?.sample&&(d.list||[]).every(r=>r.sample)&&!String(d.cur.site).includes('전기');
+ if((!d.cur&&!d.list)||onlyOldSamples){const s=samples();S.cur=s.cur;S.list=s.list}
  else{S.cur=normalize(d.cur||blank(d.list?.[0]));S.list=(d.list||[]).map(normalize)}
  S.dirty=!!hot?.dirty;
  window.claude?.hot?.snapshot?.(()=>({cur:S.cur,list:S.list,dirty:S.dirty}));
@@ -260,13 +268,19 @@ function start(hot){
 
 /* ---------- write view ---------- */
 function freq(k,f){const c={};for(const r of S.list)for(const x of rowsOf(r,k)){const v=String(x[f]||'').trim();if(v)c[v]=(c[v]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>e[0])}
-function chipsFor(s){const f=s.cols[0].f;const out=[...new Set([...freq(s.k,f),...(s.pre||[])])].slice(0,9);const used=new Set(S.cur[s.k].map(x=>x[f]));return out.filter(v=>!used.has(v))}
+function chipsFor(s){
+ const f=s.cf||s.cols[0].f,c={};
+ for(const r of S.list)for(const x of rowsOf(r,s.k)){const v=String(x[f]||'').trim();if(v)c[v]=(c[v]||0)+1}
+ const hist=s.cf?[]:Object.entries(c).sort((a,b)=>b[1]-a[1]).map(e=>e[0]);
+ const used=new Set(S.cur[s.k].map(x=>x[f]));
+ return[...new Set([...hist,...(s.pre||[])])].filter(v=>!used.has(v)).slice(0,s.cf?16:12);
+}
 function renderSec(k){
  const s=SEC[k],r=S.cur,el=$('#sec-'+k);
- const cd=s.cols.map(c=>c.d).join(' '),cm=s.cols.filter(c=>!c.w).map((c,i)=>i?c.d:'minmax(0,1fr)').join(' ');
+ const cd=s.cols.map(c=>c.d).join(' '),cm=s.cols.filter(c=>!c.w).map(c=>c.g?'minmax(0,1fr)':c.sel?'6.2em':c.d).join(' ');
  const tot=s.u?total(r,k):0;
  el.innerHTML=`<div class="hd"><h2>${s.t}</h2>${s.u?`<span class="tot" id="tot-${k}">총 ${tot}${s.u}</span>`:''}<span class="sp"></span><button class="add" data-add="${k}">+ ${s.add}</button></div>
- <div class="rows">${r[k].map((x,i)=>`<div class="row" style="--cd:${cd};--cm:${cm}">${s.cols.map(c=>{const inp=`<input data-k="${k}" data-i="${i}" data-f="${c.f}" value="${esc(x[c.f])}" placeholder="${esc(c.p)}" aria-label="${esc(s.t+' '+(c.p||c.u))}"${c.u||c.f==='qty'?' inputmode="decimal"':''}>`;return c.u?`<div class="unit${c.w?' w':''}">${inp}<span>${c.u}</span></div>`:c.w?`<div class="w">${inp}</div>`:inp}).join('')}<button class="x" data-del="${k}:${i}" aria-label="이 줄 삭제">×</button></div>`).join('')||'<p class="note" style="margin:0">없음 — 필요하면 추가하세요.</p>'}</div>
+ <div class="rows">${r[k].map((x,i)=>`<div class="row" style="--cd:${cd};--cm:${cm}">${s.cols.map(c=>{if(c.sel)return`<select data-k="${k}" data-i="${i}" data-f="${c.f}" aria-label="${esc(s.t)} 구분">${c.sel.map(o=>`<option${x[c.f]===o?' selected':''}>${o}</option>`).join('')}</select>`;const inp=`<input data-k="${k}" data-i="${i}" data-f="${c.f}" value="${esc(x[c.f])}" placeholder="${esc(c.p)}" aria-label="${esc(s.t+' '+(c.p||c.u))}"${c.u||c.f==='qty'?' inputmode="decimal"':''}>`;return c.u?`<div class="unit${c.w?' w':''}">${inp}<span>${c.u}</span></div>`:c.w?`<div class="w">${inp}</div>`:inp}).join('')}<button class="x" data-del="${k}:${i}" aria-label="이 줄 삭제">×</button></div>`).join('')||'<p class="note" style="margin:0">없음 — 필요하면 추가하세요.</p>'}</div>
  ${chipsFor(s).length?`<div class="chips">${chipsFor(s).map(v=>`<button class="chip" data-chip="${k}" data-v="${esc(v)}">+ ${esc(v)}</button>`).join('')}</div>`:''}`;
 }
 function fillAll(){
@@ -294,14 +308,16 @@ function persist(){LS.set('wl.list',S.list);LS.set('wl.draft',S.cur);$('#histN')
 
 /* ---------- kakao text ---------- */
 function kakao(r,brief){
- const L=['[작업일보] '+dotDate(r.date)];
+ const L=['[전기·소방 작업일보] '+dotDate(r.date)];
  if(r.site)L.push('현장: '+r.site);
  const w=[r.weather,r.temp&&r.temp+'°C'].filter(Boolean).join(' ');
  const meta=[r.author&&'작성 '+r.author,w&&'날씨 '+w,r.hours&&'작업 '+r.hours].filter(Boolean);
  if(meta.length)L.push(meta.join(' | '));
  const sec=(t,lines)=>{if(lines.length)L.push('','■ '+t,...lines)};
- sec('금일 작업',rowsOf(r,'work').map((x,i)=>`${i+1}. ${[x.area,x.desc].filter(Boolean).join(' - ')}${String(x.pct).trim()?` (${x.pct}%)`:''}`));
- sec('명일 계획',rowsOf(r,'plan').map((x,i)=>`${i+1}. ${[x.area,x.desc].filter(Boolean).join(' - ')}`));
+ const grp=(k,fn)=>{const out=[];for(const c of CATS){const xs=rowsOf(r,k).filter(x=>(x.cat||'전기')===c);if(xs.length)out.push('['+c+']',...xs.map((x,i)=>`${i+1}. ${fn(x)}`))}return out};
+ sec('금일 작업',grp('work',x=>[x.area,x.desc].filter(Boolean).join(' - ')+(String(x.pct).trim()?` (${x.pct}%)`:'')));
+ sec('명일 계획',grp('plan',x=>[x.area,x.desc].filter(Boolean).join(' - ')));
+ sec('시험·검사',rowsOf(r,'test').map(x=>`- [${x.cat==='소방전기'?'소방':'전기'}] ${x.item||'시험'}${x.loc?' / '+x.loc:''}${x.res?' → '+x.res:''}`));
  const ct=total(r,'crew'),et=total(r,'equip');
  sec('투입 인원'+(ct?` (총 ${ct}명)`:''),rowsOf(r,'crew').map(x=>`- ${x.role||'인원'} ${x.n?x.n+'명':''}${x.note?' ('+x.note+')':''}`.trim()));
  if(!brief){
@@ -319,31 +335,35 @@ const nv=v=>{const t=String(v??'').trim();return t!==''&&!isNaN(Number(t.replace
 function sheetOf(r){
  const R=[],ct=total(r,'crew'),et=total(r,'equip');
  const w=[r.weather,r.temp&&r.temp+'°C'].filter(Boolean).join(' ');
- R.push({c:[C('작업일보',1,5)],h:30});
- R.push({c:[C('일자',5),C(dotDate(r.date)),C('날씨',5),C(w,3,2)]});
- R.push({c:[C('현장',5),C(r.site),C('작성자',5),C(r.author,3,2)]});
- R.push({c:[C('작업시간',5),C(r.hours),C('인원·장비',5),C(`${ct}명 · ${et}대`,3,2)]});
+ R.push({c:[C('작업일보 (전기·소방전기)',1,5)],h:30});
+ R.push({c:[C('일자',5),C(dotDate(r.date),3,2),C('날씨',5),C(w)]});
+ R.push({c:[C('현장',5),C(r.site,3,2),C('작성자',5),C(r.author)]});
+ R.push({c:[C('작업시간',5),C(r.hours,3,2),C('인원·장비',5),C(`${ct}명 · ${et}대`)]});
  const sec=(t,head,rows,foot)=>{if(!rows.length)return;R.push({c:[C('',0,5)],h:8});R.push({c:[C('■ '+t,6,5)]});R.push({c:head.map(([v,sp])=>C(v,2,sp))});rows.forEach(x=>R.push({c:x}));if(foot)R.push({c:foot})};
- sec('금일 작업',[['공종·위치',1],['작업 내용',3],['진행률(%)',1]],rowsOf(r,'work').map(x=>[C(x.area),C(x.desc,3,3),C(nv(x.pct),4)]));
- sec('명일 계획',[['공종·위치',1],['계획 내용',4]],rowsOf(r,'plan').map(x=>[C(x.area),C(x.desc,3,4)]));
- sec('투입 인원',[['직종·소속',1],['비고',3],['인원(명)',1]],rowsOf(r,'crew').map(x=>[C(x.role),C(x.note,3,3),C(nv(x.n),4)]),[C('합계',2,4),C(ct,4)]);
- sec('장비',[['장비명·규격',1],['작업 내용·비고',3],['대수',1]],rowsOf(r,'equip').map(x=>[C(x.name),C(x.note,3,3),C(nv(x.n),4)]),[C('합계',2,4),C(et,4)]);
- sec('자재 반입',[['자재명·규격',2],['수량',2],['단위',1]],rowsOf(r,'mat').map(x=>[C(x.name,3,2),C(nv(x.qty),4,2),C(x.unit)]));
+ const bycat=k=>CATS.flatMap(c=>rowsOf(r,k).filter(x=>(x.cat||'전기')===c));
+ sec('금일 작업',[['구분',1],['위치',1],['작업 내용',2],['진행률(%)',1]],bycat('work').map(x=>[C(x.cat),C(x.area),C(x.desc,3,2),C(nv(x.pct),4)]));
+ sec('명일 계획',[['구분',1],['위치',1],['계획 내용',3]],bycat('plan').map(x=>[C(x.cat),C(x.area),C(x.desc,3,3)]));
+ sec('시험·검사',[['구분',1],['시험 항목',1],['위치·회로',2],['결과',1]],bycat('test').map(x=>[C(x.cat),C(x.item),C(x.loc,3,2),C(x.res)]));
+ sec('투입 인원',[['직종·소속',2],['비고',2],['인원(명)',1]],rowsOf(r,'crew').map(x=>[C(x.role,3,2),C(x.note,3,2),C(nv(x.n),4)]),[C('합계',2,4),C(ct,4)]);
+ sec('장비',[['장비명·규격',2],['작업 내용·비고',2],['대수',1]],rowsOf(r,'equip').map(x=>[C(x.name,3,2),C(x.note,3,2),C(nv(x.n),4)]),[C('합계',2,4),C(et,4)]);
+ sec('자재 반입',[['자재명·규격',3],['수량',1],['단위',1]],rowsOf(r,'mat').map(x=>[C(x.name,3,3),C(nv(x.qty),4),C(x.unit)]));
  const saf=[r.checks.length?'점검: '+r.checks.join(', '):'',r.safety].filter(Boolean).join('\n');
  if(saf){R.push({c:[C('',0,5)],h:8});R.push({c:[C('■ 안전 점검',6,5)]});R.push({c:[C(saf,3,5)]})}
  if(r.notes){R.push({c:[C('',0,5)],h:8});R.push({c:[C('■ 특이사항',6,5)]});R.push({c:[C(r.notes,3,5)]})}
- return{name:'작업일보',cols:[18,40,12,12,14],rows:R};
+ return{name:'작업일보',cols:[11,18,30,12,18],rows:R};
 }
 function sheetHtml(sh){return`<table>${sh.rows.map(row=>`<tr>${row.c.map(c=>`<td class="s${c.s}"${c.span>1?` colspan="${c.span}"`:''}>${esc(c.v)}</td>`).join('')}</tr>`).join('')}</table>`}
 function listSheets(list){
  const L=(name,cols,head,rows)=>({name,cols,freeze:1,rows:[{c:head.map(h=>C(h,2))},...rows.map(x=>({c:x.map(v=>C(v,typeof v==='number'?4:3))}))]});
  const w=r=>r.weather||'';
- const sum=list.map(r=>[r.date,wd(r.date),r.site,r.author,w(r),r.temp,r.hours,total(r,'crew'),total(r,'equip'),rowsOf(r,'work').map(x=>[x.area,x.desc].filter(Boolean).join(' - ')+(String(x.pct).trim()?` (${x.pct}%)`:'')).join('\n'),rowsOf(r,'plan').map(x=>[x.area,x.desc].filter(Boolean).join(' - ')).join('\n'),[r.checks.join(', '),r.safety].filter(Boolean).join('\n'),r.notes]);
- const work=[];list.forEach(r=>{rowsOf(r,'work').forEach(x=>work.push([r.date,r.site,'금일',x.area,x.desc,nv(x.pct)]));rowsOf(r,'plan').forEach(x=>work.push([r.date,r.site,'명일',x.area,x.desc,'']))});
+ const sum=list.map(r=>[r.date,wd(r.date),r.site,r.author,w(r),r.temp,r.hours,total(r,'crew'),total(r,'equip'),rowsOf(r,'work').map(x=>'['+x.cat+'] '+[x.area,x.desc].filter(Boolean).join(' - ')+(String(x.pct).trim()?` (${x.pct}%)`:'')).join('\n'),rowsOf(r,'plan').map(x=>'['+x.cat+'] '+[x.area,x.desc].filter(Boolean).join(' - ')).join('\n'),[r.checks.join(', '),r.safety].filter(Boolean).join('\n'),r.notes]);
+ const work=[];list.forEach(r=>{rowsOf(r,'work').forEach(x=>work.push([r.date,r.site,'금일',x.cat,x.area,x.desc,nv(x.pct)]));rowsOf(r,'plan').forEach(x=>work.push([r.date,r.site,'명일',x.cat,x.area,x.desc,'']))});
+ const test=[];list.forEach(r=>rowsOf(r,'test').forEach(x=>test.push([r.date,r.site,x.cat,x.item,x.loc,x.res])));
  const crew=[];list.forEach(r=>rowsOf(r,'crew').forEach(x=>crew.push([r.date,r.site,x.role,nv(x.n),x.note])));
  const em=[];list.forEach(r=>{rowsOf(r,'equip').forEach(x=>em.push([r.date,r.site,'장비',x.name,nv(x.n),'대',x.note]));rowsOf(r,'mat').forEach(x=>em.push([r.date,r.site,'자재',x.name,nv(x.qty),x.unit,'']))});
  return[L('요약',[12,5,22,12,9,9,13,8,8,44,36,30,30],['날짜','요일','현장','작성자','날씨','기온(°C)','작업시간','인원(명)','장비(대)','금일 작업','명일 계획','안전 점검','특이사항'],sum),
-  L('작업',[12,22,7,18,44,10],['날짜','현장','구분','공종·위치','내용','진행률(%)'],work),
+  L('작업',[12,22,7,10,18,40,10],['날짜','현장','일자 구분','공종','위치','내용','진행률(%)'],work),
+  L('시험·검사',[12,22,10,18,28,20],['날짜','현장','공종','시험 항목','위치·회로','결과'],test),
   L('인원',[12,22,18,9,24],['날짜','현장','직종·소속','인원(명)','비고'],crew),
   L('장비·자재',[12,22,7,22,9,7,24],['날짜','현장','구분','이름·규격','수량','단위','비고'],em)];
 }
@@ -432,7 +452,7 @@ function openReport(id,dup){
 }
 function filtered(){
  const q=$('#hQ').value.trim().toLowerCase(),f=$('#hFrom').value,t=$('#hTo').value;
- return S.list.filter(r=>(!f||r.date>=f)&&(!t||r.date<=t)&&(!q||JSON.stringify([r.site,r.author,r.work,r.plan,r.notes,r.safety,r.crew,r.equip,r.mat]).toLowerCase().includes(q)));
+ return S.list.filter(r=>(!f||r.date>=f)&&(!t||r.date<=t)&&(!q||JSON.stringify([r.site,r.author,r.work,r.plan,r.test,r.notes,r.safety,r.crew,r.equip,r.mat]).toLowerCase().includes(q)));
 }
 function renderHist(){
  const L=filtered();
@@ -452,7 +472,7 @@ function showPv(){$('#pvK').setAttribute('aria-selected',S.pv==='k');$('#pvX').s
 let undoSnap=null,tT;
 function snap(){undoSnap=JSON.stringify({cur:S.cur,list:S.list})}
 function toast(t,undo){$('#toastT').textContent=t;$('#toastU').hidden=!undo;if(!undo)undoSnap=null;$('#toast').classList.add('on');clearTimeout(tT);tT=setTimeout(()=>$('#toast').classList.remove('on'),undo?6000:2800)}
-$('#toastU').onclick=()=>{if(!undoSnap)return;const u=JSON.parse(undoSnap),gone=S.list.filter(x=>!u.list.some(y=>y.id===x.id)).length===0;S.cur=u.cur;const back=u.list.filter(x=>!S.list.some(y=>y.id===x.id));S.list=u.list;persist();back.forEach(remote);fillAll();renderHist();undoSnap=null;$('#toast').classList.remove('on');void gone};
+$('#toastU').onclick=()=>{if(!undoSnap)return;const u=JSON.parse(undoSnap);S.cur=u.cur;const back=u.list.filter(x=>!S.list.some(y=>y.id===x.id));S.list=u.list;persist();back.forEach(remote);fillAll();renderHist();undoSnap=null;$('#toast').classList.remove('on')};
 
 /* ---------- events ---------- */
 document.addEventListener('input',e=>{
@@ -464,7 +484,7 @@ document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.add){S.cur[d.add].push(er(d.add));renderSec(d.add);touch();const ins=$('#sec-'+d.add).querySelectorAll('.row');ins[ins.length-1]?.querySelector('input')?.focus()}
  else if(d.del){snap();const[k,i]=d.del.split(':');S.cur[k].splice(+i,1);renderSec(k);touch();toast('한 줄 지웠어요',true)}
- else if(d.chip){const k=d.chip,s=SEC[k],f0=s.cols[0].f,rows=S.cur[k];let i=rows.findIndex(x=>!filled(x));if(i<0){rows.push(er(k));i=rows.length-1}rows[i][f0]=d.v;if('n'in rows[i]&&!rows[i].n)rows[i].n=k==='equip'?'1':'';renderSec(k);touch();$(`#sec-${k} [data-i="${i}"][data-f="${s.cols[1].f}"]`)?.focus()}
+ else if(d.chip){const k=d.chip,s=SEC[k],f0=s.cf||s.cols[0].f,rows=S.cur[k];let i=rows.findIndex(x=>!filled(x));if(i<0){rows.push(er(k));i=rows.length-1}rows[i][f0]=d.v;if('cat'in rows[i])rows[i].cat=SO(d.v);if('n'in rows[i]&&!rows[i].n)rows[i].n=k==='equip'?'1':'';renderSec(k);touch();const nf=s.cf?(s.cols.find(c=>!c.sel&&c.f!==f0&&!rows[i][c.f])||{}).f:s.cols[1].f;$(`#sec-${k} [data-i="${i}"][data-f="${nf}"]`)?.focus()}
  else if(d.weather){S.cur.weather=S.cur.weather===d.weather?'':d.weather;document.querySelectorAll('[data-weather]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.weather===S.cur.weather));touch()}
  else if(d.check){const c=S.cur.checks,i=c.indexOf(d.check);i<0?c.push(d.check):c.splice(i,1);b.setAttribute('aria-pressed',i<0);touch()}
  else if(d.act==='copy')doCopy(kakao(S.cur));
@@ -487,7 +507,7 @@ $('#btnCont').onclick=()=>{
  if(!prev){toast('이어 쓸 지난 일보가 없어요');return}
  snap();const c=JSON.parse(JSON.stringify(prev)),r=S.cur;
  Object.assign(r,{site:c.site,author:c.author,hours:c.hours,crew:c.crew.length?c.crew:[er('crew')],equip:c.equip.length?c.equip:[er('equip')],
-  mat:[er('mat')],work:rowsOf(c,'plan').length?rowsOf(c,'plan').map(x=>({area:x.area,desc:x.desc,pct:''})):[er('work')],plan:[er('plan')]});
+  mat:[er('mat')],test:[er('test')],work:rowsOf(c,'plan').length?rowsOf(c,'plan').map(x=>({cat:x.cat||'전기',area:x.area,desc:x.desc,pct:''})):[er('work')],plan:[er('plan')]});
  delete r.sample;fillAll();touch();toast(dotDate(c.date)+' 일보의 인원·장비와 명일 계획을 가져왔어요',true);
 };
 ['#hQ','#hFrom','#hTo'].forEach(s=>$(s).addEventListener('input',renderHist));
